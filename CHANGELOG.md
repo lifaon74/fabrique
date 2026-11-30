@@ -1,5 +1,11 @@
 # fabrique
 
+## 2.1.4 (2026-11-30)
+
+### Patch Changes
+
+- Upgraded the release toolchain to `@changesets/changelog-github@2` and `@changesets/cli@3.1`: changeset pull-request references now live in the frontmatter metadata (the `_` key) instead of the summary, and projects generated from the `lib` template ship the new toolchain. ([#24](https://github.com/lifaon74/fabrique/pull/24))
+
 ## 2.1.3 (2026-11-27)
 
 ### Patch Changes
