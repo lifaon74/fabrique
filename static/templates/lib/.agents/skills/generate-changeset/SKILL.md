@@ -37,24 +37,26 @@ List only the packages/workspaces that were meaningfully affected and require a 
 
 ## 5. Add the Pull Request Link
 
-The changelog template renders a link next to the summary. Add a `pr:` line as the first
-line of the summary when the change is part of a pull request:
+The changelog template renders a link next to the summary. When the change is part of a pull
+request, add a `_` metadata block to the frontmatter:
 
 ```md
 ---
 'fabrique': minor
+_:
+  pr: 42
 ---
-
-pr: #42
 
 Here is the human-readable, user-facing summary of the changes.
 ```
 
-- `pr: #42` (or `pr: 42`) is parsed by the changelog generator, rendered as a link, and
-  removed from the displayed summary.
-- It must sit at the start of its own line to be parsed.
-- Omit it when the change does not belong to a pull request: the summary simply renders
-  without any link.
+- `_` carries the metadata overrides consumed by the changelog generator; `pr` is the pull request
+  number and MUST be a plain integer (`pr: 42` — never `pr: "#42"` nor `pr: #42`: a string fails
+  the release with "Received invalid metadata overrides").
+- Omit the whole `_` block when the change does not belong to a pull request: the summary simply
+  renders without any link.
+- The pull request number only exists once the PR is opened: commit the changeset without it, then
+  amend the `_` block into the changeset (same pull request) before the merge.
 
 ## 6. Strict Output Format
 
@@ -70,6 +72,8 @@ The format MUST strictly follow this structure:
 
 Here is the human-readable, user-facing summary of the changes.
 ```
+
+Include the `_` metadata block from Step 5 when the change belongs to a pull request.
 
 ## 7. Save and Commit the File
 

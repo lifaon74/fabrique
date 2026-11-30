@@ -2,19 +2,62 @@ import { describe, expect, it } from 'vitest';
 import { stripChangelogRefs } from './strip-changelog-refs.ts';
 
 describe('stripChangelogRefs', () => {
-  it('should strip the pr, commit and author ref lines while keeping everything else', () => {
+  it('should strip the _ metadata block from the frontmatter while keeping the releases and the summary', () => {
     const content: string = [
       '---',
       "'fabrique': minor",
+      '_:',
+      '  pr: 42',
+      '  commit: c9bf0a2',
+      '  author:',
+      '    - lifaon74',
       '---',
       '',
-      'pr: #20',
-      '',
       'Automated the release flow with Changesets.',
+    ].join('\n');
+
+    expect(stripChangelogRefs(content)).toBe(
+      ['---', "'fabrique': minor", '---', '', 'Automated the release flow with Changesets.'].join(
+        '\n',
+      ),
+    );
+  });
+
+  it('should strip flow-mapping and childless metadata entries wherever they sit in the frontmatter', () => {
+    const content: string = [
+      '---',
+      "'fabrique': patch",
+      '_: {pr: 42}',
+      "'other-package': patch",
+      '_:',
+      '---',
       '',
-      'commit: c9bf0a2',
-      'author: lifaon74',
-      'Some details mentioning pr: in prose should stay.',
+      'Summary.',
+    ].join('\n');
+
+    expect(stripChangelogRefs(content)).toBe(
+      ['---', "'fabrique': patch", "'other-package': patch", '---', '', 'Summary.'].join('\n'),
+    );
+  });
+
+  it('should leave changesets without a _ metadata entry untouched', () => {
+    const content: string = ['---', "'fabrique': patch", '---', '', 'pr: #42', '', 'Summary.'].join(
+      '\n',
+    );
+
+    expect(stripChangelogRefs(content)).toBe(content);
+  });
+
+  it('should keep metadata-looking lines from the summary body', () => {
+    const content: string = [
+      '---',
+      "'fabrique': minor",
+      '_:',
+      '  pr: 42',
+      '---',
+      '',
+      'Details mentioning _: and pr: 1 in prose should stay.',
+      '  _: indented body lines should stay too',
     ].join('\n');
 
     expect(stripChangelogRefs(content)).toBe(
@@ -23,33 +66,9 @@ describe('stripChangelogRefs', () => {
         "'fabrique': minor",
         '---',
         '',
-        '',
-        '',
-        'Automated the release flow with Changesets.',
-        '',
-        '',
-        '',
-        'Some details mentioning pr: in prose should stay.',
+        'Details mentioning _: and pr: 1 in prose should stay.',
+        '  _: indented body lines should stay too',
       ].join('\n'),
-    );
-  });
-
-  it('should strip refs regardless of case and aliases', () => {
-    const content: string = [
-      '---',
-      "'fabrique': minor",
-      '---',
-      '',
-      'PR: #21',
-      'pull: #22',
-      'Pull request: #23',
-      'Commit: c9bf0a2',
-      'AUTHOR: lifaon74',
-      'user: lifaon74',
-    ].join('\n');
-
-    expect(stripChangelogRefs(content)).toBe(
-      ['---', "'fabrique': minor", '---', '', '', '', '', '', '', ''].join('\n'),
     );
   });
 });
