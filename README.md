@@ -362,15 +362,16 @@ Versions and changelogs are automated with [Changesets](https://github.com/chang
 
 - every pull request that should affect the published package carries a changeset file in `.changeset/`:
   it declares the package and the bump type (`patch`, `minor`, `major`), followed by a user-facing
-  summary prefixed with a `pr: #<pull request number>` line so the changelog links back to the pull
-  request. The agent skill `generate-changeset` creates it for you, or write it by hand:
+  summary; when the change belongs to a pull request, the frontmatter carries a `_` metadata block
+  with the pull request number so the changelog links back to it. The agent skill
+  `generate-changeset` creates it for you, or write it by hand:
 
   ```md
   ---
   'my-library': minor
+  _:
+    pr: 42
   ---
-
-  pr: #42
 
   Added a dark mode to the exported components.
   ```
