@@ -125,9 +125,9 @@ export async function buildTypescriptProject({
     ]);
 
     if (!process.env['GITHUB_TOKEN']) {
-      // without a token, the changelog generator fails to resolve the "pr:", "commit:" and
-      // "author:" refs of the changesets and aborts the whole consumption: strip them from
-      // the copies so the build continues with a link-less changelog
+      // without a token, the changelog generator fails to resolve the changesets' `_` metadata
+      // entry (holding the "pr", "commit" and "author" overrides) and aborts the whole
+      // consumption: strip it from the copies so the build continues with a link-less changelog
       logger.warn('GITHUB_TOKEN is not set: changelog links are skipped.');
       const pendingChangesets: readonly string[] = await listPendingChangesets({
         cwd: outputDirectory,
