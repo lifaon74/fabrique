@@ -1,5 +1,11 @@
 # fabrique
 
+## 2.1.5 (2026-12-09)
+
+### Patch Changes
+
+- Upgraded the dependencies (`@inquirer/prompts@9`, `prettier@3.10.2`, `@changesets/changelog-github@2.0.1`) and the `actions/setup-node` GitHub Action to `v7.2.0`: projects generated from the `lib` template ship the updated toolchain, and no longer include a dependabot configuration since fabrique itself upgrades their dependencies. ([#26](https://github.com/lifaon74/fabrique/pull/26))
+
 ## 2.1.4 (2026-11-30)
 
 ### Patch Changes
