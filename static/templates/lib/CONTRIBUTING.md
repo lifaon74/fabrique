@@ -92,6 +92,19 @@ yarn install
 - npm dist-tag: `latest`
 - The pending changesets are consumed: the repository version is bumped, the `CHANGELOG.md` is updated, the consumed changesets are removed, and the result is committed and pushed back to `main` as `github-actions[bot]`.
 
+### 4. Manual release
+
+The very first release of a package cannot run from the CI: the npm trusted publishing (OIDC) is configured per package, and requires the package to exist on npm. The first release is therefore manual, while the following ones are fully automated.
+
+Run the first release locally with `yarn fb:manual:release`. It requires:
+
+- an npm authentication (e.g. `npm login`), since the publication does not run from GitHub Actions.
+- a `GITHUB_TOKEN` to resolve the changelog links when pending changesets exist: create a [personal access token](https://github.com/settings/tokens/new?scopes=read:user,repo:status&description=changesets), then copy `.env.example` to `.env` (git-ignored) and fill it in.
+
+The release branches only accept the version bump commit pushed by the CI workflow (through the release deploy key): when run locally on a protected branch, the version bump is pushed to a `chore/version-bump-v*` branch and an auto-merge pull request is opened instead — nothing else to do.
+
+Then configure the npm trusted publisher in the package settings on [npmjs.com](https://www.npmjs.com) (map the repository and the `release.yml` workflow): the next releases run from the CI without any manual step.
+
 ### Graph
 
 ```mermaid

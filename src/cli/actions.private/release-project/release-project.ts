@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import process from 'node:process';
 import { consumeChangesets } from '../../../helpers.private/changeset/consume-changesets.ts';
 import { execCommandInherit } from '../../../helpers.private/cmd/exec-command.ts';
+import { loadOptionallyEnvFile } from '../../../helpers.private/env/env-file/load-optionally-env-file.ts';
 import type { PackageJson } from '../../../helpers.private/file/package-json/package-json.ts';
 import { readPackageJsonFile } from '../../../helpers.private/file/package-json/read-package-json-file.ts';
 import type { GitIdentity } from '../../../helpers.private/git/git-identity/git-identity.ts';
@@ -38,6 +39,8 @@ export function releaseProject({
   logger,
 }: ReleaseProjectOptions): Promise<void> {
   return logger.asyncTask('release', async (logger: Logger): Promise<void> => {
+    loadOptionallyEnvFile(logger);
+
     const inputPackageJson: PackageJson = await readPackageJsonFile(join(cwd, 'package.json'));
 
     if (hasScript(inputPackageJson, 'fb:test') || hasScript(inputPackageJson, 'test')) {

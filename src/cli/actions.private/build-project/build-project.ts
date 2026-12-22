@@ -5,6 +5,7 @@ import {
   buildTypescriptProject,
   type BuildTypescriptProjectOptions,
 } from '../../../helpers.private/build/typescript/build-typescript-project.ts';
+import { loadOptionallyEnvFile } from '../../../helpers.private/env/env-file/load-optionally-env-file.ts';
 import type { PackageJson } from '../../../helpers.private/file/package-json/package-json.ts';
 import { readPackageJsonFile } from '../../../helpers.private/file/package-json/read-package-json-file.ts';
 import type { Logger } from '../../../helpers.private/log/logger.ts';
@@ -27,6 +28,8 @@ export function buildProject({
   logger,
 }: BuildProjectOptions): Promise<void> {
   return logger.asyncTask('build', async (logger: Logger): Promise<void> => {
+    loadOptionallyEnvFile(logger);
+
     await rm(toAbsolutePath(output, cwd), {
       force: true,
       recursive: true,
