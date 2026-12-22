@@ -1,5 +1,7 @@
 ---
 'fabrique': minor
+_:
+  pr: 27
 ---
 
 Shipped a `.env.example` file (also in the `lib` template) documenting the `GITHUB_TOKEN` personal access token used to resolve the changelog links when building or releasing with pending changesets, and made the `build` and `release` commands load the project `.env` file automatically (resolved from the working directory instead of the `fabrique` package directory).
