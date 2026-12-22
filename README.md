@@ -189,6 +189,7 @@ npx fabrique release
 
 This command releases an existing `fabrique` project, performing the following steps in order:
 
+- loads the project `.env` file (see `.env.example`), providing the environment variables such as `GITHUB_TOKEN` used to resolve the changelog links.
 - runs the `fb:test` command to ensure that the tests pass.
   - if `fb:test` does not exist, runs `test` as a replacement.
 - runs the `fb:build` command to build the project.
@@ -198,6 +199,7 @@ This command releases an existing `fabrique` project, performing the following s
 - publishes the package on npm.
 - in `prod` mode only: consumes the pending changesets (`.changeset/*.md`) — bumps the repository version, updates the `CHANGELOG.md`, removes the consumed changesets — then commits and pushes the update to the release branch (as `github-actions[bot]` when run from the CI).
   The push authenticates with the release deploy key, and the commit message carries `[skip ci]` so it does not re-trigger the release.
+  When the push is rejected by the branch rulesets (e.g. a local run), the commit is pushed to a `chore/version-bump-v*` branch and an auto-merge pull request is opened against the release branch instead.
 
 > [!IMPORTANT]
 > Run the command **inside** the `fabrique` project.
@@ -392,6 +394,7 @@ Versions and changelogs are automated with [Changesets](https://github.com/chang
 
 > [!TIP]
 > Changelog links are resolved through the GitHub API. When building or releasing locally with pending
-> changesets, export a `GITHUB_TOKEN`: without it, the builds skip the changelog links, and the release
-> fails at the changeset consumption. Pull requests from
+> changesets, provide a `GITHUB_TOKEN`: copy `.env.example` to `.env` and fill it in — the `build` and
+> `release` commands load the project `.env` automatically. Without it, the builds skip the changelog
+> links, and the release fails at the changeset consumption. Pull requests from
 > forks never receive it: their release runs in dry mode without changelog links.

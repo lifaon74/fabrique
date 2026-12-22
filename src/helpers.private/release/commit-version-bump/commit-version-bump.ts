@@ -5,6 +5,7 @@ import { readPackageJsonFile } from '../../file/package-json/read-package-json-f
 import { gitAddPaths } from '../../git/git-add-paths/git-add-paths.ts';
 import { gitCommit } from '../../git/git-commit/git-commit.ts';
 import type { GitIdentity } from '../../git/git-identity/git-identity.ts';
+import { openVersionBumpPullRequest } from '../../git/open-version-bump-pull-request/open-version-bump-pull-request.ts';
 import { setUpGitConfig } from '../../git/set-up-git-config.ts';
 import type { Logger } from '../../log/logger.ts';
 
@@ -18,6 +19,9 @@ export interface CommitVersionBumpOptions {
 /**
  * Commits the version bump (package.json, CHANGELOG.md and the consumed changesets) and
  * pushes it to the release branch, with one retry when the branch moved in the meantime.
+ *
+ * When the release branch is protected by rulesets (only the release deploy key can push it), the
+ * commit reaches the release branch through an auto-merge pull request instead.
  */
 export async function commitVersionBump({
   cwd = process.cwd(),
@@ -51,20 +55,32 @@ export async function commitVersionBump({
     return;
   }
 
-  let lastError: unknown;
-
   for (let attempt: number = 0; attempt < 2; attempt++) {
     try {
       await execCommandInherit(logger, 'git', ['pull', '--rebase'], { cwd });
       await execCommandInherit(logger, 'git', ['push'], { cwd });
       return;
-    } catch (error: unknown) {
-      lastError = error;
+    } catch {
+      // retried below, then through a pull request
     }
   }
 
-  throw new Error(
-    'Unable to push the version bump commit. Rescue: run "git pull --rebase" on the release branch (resolve any conflict), then push.',
-    { cause: lastError },
-  );
+  // the release branch may be protected by rulesets: only the release deploy key can push it, and
+  // a local release cannot (e.g. the very first release of a package, which npm requires to
+  // publish manually before enabling its OIDC trusted publishing). The commit then reaches the
+  // release branch through a pull request, merging automatically like any other pull request.
+  logger.info('Unable to push the version bump commit directly: opening a pull request instead.');
+
+  try {
+    await openVersionBumpPullRequest({
+      version,
+      cwd,
+      logger,
+    });
+  } catch (error: unknown) {
+    throw new Error(
+      'Unable to push the version bump commit, neither directly nor through a pull request. Rescue: push the current commit to a branch, then open a pull request against the release branch.',
+      { cause: error },
+    );
+  }
 }
